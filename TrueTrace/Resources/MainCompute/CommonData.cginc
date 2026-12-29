@@ -1750,6 +1750,7 @@ inline float3 CalcPos(uint4 TriData) {
 
 #include "AnalyticLightRIS.cginc"
 #include "UrpHardDirectional.cginc"
+#include "UrpHardSpot.cginc"
 
 inline int SelectUnityLight(int pixel_index, inout float lightWeight, float3 Norm, float3 Position, float3 RayDir, bool matchHardUrpDirectional, bool excludeMainAtmosphere) {
     float2 Rand;
@@ -1797,6 +1798,11 @@ inline int SelectUnityLight(int pixel_index, inout float lightWeight, float3 Nor
             float PDF = saturate(dot(to_light, -light.Direction));
             if(PDF > 0) p_hat = max(luminance(light.Radiance) * rcp(LengthSquared * max(PDF, 0.1f)),0);
         	else p_hat = 0;
+        } else if (TTUrpHardSpotEnabled(matchHardUrpDirectional, light.Type == SPOTLIGHT, light.Softness, light.UrpSpotAngle, light.IESTex.x)) {
+            float d2, attenuation;
+            if (TTUrpHardSpotEvaluate(light.Position - Position, light.Direction, light.UrpSpotAngle, light.Range, to_light, d2, attenuation))
+                p_hat = TTUrpHardSpotProposal(luminance(light.Radiance), to_light, Norm, attenuation, d2);
+            else p_hat = 0;
         } else if (TTUrpHardDirectionalEnabled(matchHardUrpDirectional, light.Type == DIRECTIONALLIGHT,
                                                 light.Softness, excludeMainAtmosphere && Index == MainDirectionalLight)) {
             // Identical direction and hemisphere support to matched hard-direct NEE.
