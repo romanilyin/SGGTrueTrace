@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+# Preserve byte-exact upstream and calibration shader/source identities.
+TrueTrace/** -text whitespace=cr-at-eol
+*.meta -text whitespace=cr-at-eol
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.exr binary
+*.hdr binary
+*.dds binary
+*.dll binary
+*.lib binary
+*.unitypackage binary
+*.fbx binary
+*.blend binary
+*.zip binary
+
+# Preserve exact upstream license bytes.
+ThirdPartyNotices/*.txt -text

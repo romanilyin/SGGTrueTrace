@@ -1,0 +1,10 @@
+# Third-party notices
+
+The original upstream MIT license remains in the root. This snapshot derives from [Pjbomb2/TrueTrace-Unity-Pathtracer](https://github.com/Pjbomb2/TrueTrace-Unity-Pathtracer/tree/f203dc572c2e0e194eb8fd0ba60d49f76b17eea4). Inherited upstream assets and binaries are unchanged. These notices are preserved from their public sources; they are not claims of independently reproduced binary builds.
+
+- **Open Image Denoise**, Intel, v2.3.3: Apache-2.0. The inherited core and CUDA device DLL metadata reports 2.3.3. [Official release source](https://github.com/RenderKit/oidn/tree/v2.3.3). The exact release license and all four release third-party-program notices are included here (this does not assert every listed dependency is linked into each DLL).
+- **UnityDenoiserPlugin**, guoxx: MIT. [Public source and license](https://github.com/guoxx/UnityDenoiserPlugin/tree/711d0628ab9766843552aafc337c201c960e656c). The inherited wrapper is attributed upstream; its exact binary build was not independently reproduced.
+- **DX12 bindless Unity plugin**, Meetem; contributed directly to the MIT TrueTrace upstream in [20c992d](https://github.com/Pjbomb2/TrueTrace-Unity-Pathtracer/commit/20c992d4d8cf9b67d5568caf4de9df199c2848f4), subsequently updated upstream. The inherited DLL matches the upstream snapshot byte-for-byte. The author's [related public source](https://github.com/Meetem/DX12BindlessUnity/tree/ae06d547b43fdf2a5313a2f735ef0861016e3eba) has an MIT license and includes MinHook notices; both are reproduced here. The exact upstream DLL build was not independently reproduced from that related source.
+- **Crytek Sponza**, copyright 2010 Frank Meinl, Crytek. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); see the inherited upstream README and [McGuire Computer Graphics Archive](https://casual-effects.com/data/) for attribution and original model source. The inherited model is unchanged.
+
+The inherited upstream unitypackage is an older upstream distribution, not a new package generated from this snapshot. No private research assets or capture outputs are included.
