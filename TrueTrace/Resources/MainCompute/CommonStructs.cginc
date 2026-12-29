@@ -120,6 +120,7 @@ struct LightData {
 	int2 IESTex;//16
 	float4 IESTexScaleOffset;
 	float Range;
+	float2 UrpSpotAngle;
 
 };
 StructuredBuffer<LightData> _UnityLights;

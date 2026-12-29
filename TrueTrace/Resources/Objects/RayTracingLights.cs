@@ -133,6 +133,7 @@ namespace TrueTrace {
             // CallHasUpdated on that branch).
             if (ThisLight == null) ThisLight = GetComponent<Light>();
             ThisLightData.Range = ThisLight.range;
+            RefreshUrpSpotAngle();
             if(!RayTracingMaster._rayTracingLights.Contains(this)) RayTracingMaster.RegisterObject(this);
         }
 
@@ -140,11 +141,37 @@ namespace TrueTrace {
             RayTracingMaster.UnregisterObject(this);
         }
 
+        // Independent source coefficients for the tagged URP/Lit hard-spot path.
+        // Zero means unsupported; do not overwrite the native spot coefficients.
+        private bool RefreshUrpSpotAngle() {
+            Vector2 value = Vector2.zero;
+#if UNITY_PIPELINE_URP && TT_URP_17_7_SPOT
+            bool supportedSpot = ThisLight != null && ThisLightData.Type == 2 && ThisLight.type == LightType.Spot && IESProfile == null && ThisLight.cookie == null;
+            bool inverseSquared = supportedSpot && (!UnityEngine.Rendering.GraphicsSettings.TryGetRenderPipelineSettings<UnityEngine.Rendering.Universal.URPLightFalloffSettings>(out var falloff) ||
+                falloff.lightFalloffMode == UnityEngine.Rendering.Universal.LightFalloffMode.InverseSquared);
+            if (inverseSquared) {
+                float outer = ThisLight.spotAngle;
+                float inner = ThisLight.innerSpotAngle;
+                if (!float.IsNaN(outer) && !float.IsInfinity(outer) && !float.IsNaN(inner) && !float.IsInfinity(inner) && outer > 0 && outer < 180 && inner >= 0 && inner <= outer) {
+                    // URP 17.7 minimum-angle guard, then cosine cone packing.
+                    outer = Mathf.Max(2.6f, outer);
+                    float outerCos = Mathf.Cos(Mathf.Deg2Rad * outer * 0.5f);
+                    float innerCos = Mathf.Cos(Mathf.Deg2Rad * inner * 0.5f);
+                    float inv = 1.0f / Mathf.Max(0.001f, innerCos - outerCos);
+                    value = new Vector2(inv, -outerCos * inv);
+                }
+            }
+#endif
+            bool changed = value.x != ThisLightData.UrpSpotAngle.x || value.y != ThisLightData.UrpSpotAngle.y;
+            ThisLightData.UrpSpotAngle = value;
+            return changed;
+        }
         Vector3 NewDir;
         public bool CallHasUpdated(bool Override = false) {
             // NewDir = (ThisLightData.Type == 1) ? -LocalTransform.forward : LocalTransform.forward;
             // if(LocalTransform.position != ThisLightData.Position || NewDir != ThisLightData.Direction) Override = true;
             // if(NeedsToUpdate || Override) {
+            bool urpSpotChanged = RefreshUrpSpotAngle();
             if(NeedsToUpdate || LocalTransform.hasChanged || ThisLightData.Range != ThisLight.range || Override) {
                 ThisLightData.Position = LocalTransform.position;
                 // ThisLightData.Direction = NewDir;
@@ -168,7 +195,7 @@ namespace TrueTrace {
                 NeedsToUpdate = false;
                 LocalTransform.hasChanged = false;
                 return true;
-            } else return false;
+            } else return urpSpotChanged;
         }
     }
 

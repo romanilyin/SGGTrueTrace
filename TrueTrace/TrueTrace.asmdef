@@ -14,6 +14,6 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [{ "name": "com.unity.render-pipelines.universal", "expression": "[17.7.0,17.8.0)", "define": "TT_URP_17_7_SPOT" }],
     "noEngineReferences": false
 }

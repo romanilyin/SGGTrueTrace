@@ -56,6 +56,8 @@ namespace CommonVars
         public Vector4 IESTexScale;
         // Per-light URP point attenuation range. Native TT shading does not use this field.
         public float Range;
+        // Separate URP cone coefficients; native SpotAngle remains untouched.
+        public Vector2 UrpSpotAngle;
     }
 
     [System.Serializable]

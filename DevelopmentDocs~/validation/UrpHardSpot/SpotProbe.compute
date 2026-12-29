@@ -1,0 +1,18 @@
+#pragma kernel Main
+#include "UrpHardSpot.cginc"
+#include "LightData.cginc"
+StructuredBuffer<LightData> Lights;
+RWStructuredBuffer<float4> Output;
+[numthreads(1,1,1)] void Main(uint3 id:SV_DispatchThreadID)
+{
+ LightData l=Lights[0];
+ bool enabled=TTUrpHardSpotEnabled(true,l.Type==2,l.Softness,l.UrpSpotAngle,l.IESTex.x);
+ float s,c;sincos(25*3.14159265359f/180,s,c);
+ float3 wi;float d2,atten;
+ bool valid=TTUrpHardSpotEvaluate(float3(-s,0,-c)*5,l.Direction,l.UrpSpotAngle,l.Range,wi,d2,atten);
+ Output[0]=float4(l.Radiance,l.Range);
+ Output[1]=float4(l.UrpSpotAngle,enabled?1:0,valid?1:0);
+ Output[2]=float4(atten,d2,TTUrpHardSpotProposal(1,wi,wi,atten,d2),0);
+ bool invalid=TTUrpHardSpotEvaluate(0,l.Direction,l.UrpSpotAngle,l.Range,wi,d2,atten);
+ Output[3]=float4(invalid?1:0,TTUrpHardSpotEnabled(true,true,1,l.UrpSpotAngle,-1)?1:0,TTUrpHardSpotEnabled(true,true,0,l.UrpSpotAngle,1)?1:0,TTUrpHardSpotEnabled(false,true,0,l.UrpSpotAngle,-1)?1:0);
+}

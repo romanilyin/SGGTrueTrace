@@ -1,0 +1,1 @@
+using System.Collections.Generic; namespace TrueTrace { public static class RayTracingMaster { public static readonly List<RayTracingLights> _rayTracingLights=new List<RayTracingLights>(); public static void RegisterObject(RayTracingLights x)=>_rayTracingLights.Add(x); public static void UnregisterObject(RayTracingLights x)=>_rayTracingLights.Remove(x); } }
