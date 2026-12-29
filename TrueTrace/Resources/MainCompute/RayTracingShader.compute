@@ -522,6 +522,13 @@ inline void calcFinalColor(SmallerRay ray, inout ColData Color, MaterialData TTM
         int AggTriIndex = 0;
         int SelectedLightGroup = 0;//0 = primitive, 1 = point, spot, etc., 2 = skybox
         float urpPointRange = 0.0f;
+        bool matchHardUrpDirectional = urpLitOpaqueMetallic && !UseReSTIRGI && !UseASVGF;
+#ifdef Fog
+        // Volumetric scattering has a different transport response.
+        matchHardUrpDirectional = false;
+#endif
+        bool urpHardDirectional = false;
+        float3 urpDirectionalWi = 0.0f;
         int selectionoptions = 0;
         int selections[3] = {0,0,0};
         if(LightMeshCount != 0 && LEMEnergyScale != 0) selections[selectionoptions++] = 0;
@@ -535,7 +542,7 @@ inline void calcFinalColor(SmallerRay ray, inout ColData Color, MaterialData TTM
         SelectedLightGroup = selections[min(floor(random(114, pixel_index).x * (float)selectionoptions), selectionoptions - 1)];
 
         if (SelectedLightGroup == 1) {//we only really need to precompute this, right? maybe we can do a similar optimization as ReSTIR DI?
-            AggTriIndex = SelectUnityLight(pixel_index, RunningWeight, norm, pos, PrevDirection);
+            AggTriIndex = SelectUnityLight(pixel_index, RunningWeight, norm, pos, PrevDirection, matchHardUrpDirectional, UseTransmittanceInNEE);
             LightData Light = _UnityLights[AggTriIndex];
             float sinPhi, cosPhi = 1;
             LightPosition = Light.Position;
@@ -548,6 +555,16 @@ inline void calcFinalColor(SmallerRay ray, inout ColData Color, MaterialData TTM
                 ? Light.Radiance * PI : Light.Radiance / PI;
             if (urpLitOpaqueMetallic && LightFormat == POINTLIGHT)
                 urpPointRange = Light.Range;
+            urpHardDirectional = TTUrpHardDirectionalEnabled(matchHardUrpDirectional, LightFormat == DIRECTIONALLIGHT,
+                Light.Softness, UseTransmittanceInNEE && AggTriIndex == MainDirectionalLight);
+            if (urpHardDirectional) {
+                if (TTUrpHardDirectionalDirection(Light.Direction, urpDirectionalWi))
+                    Radiance = TTUrpHardDirectionalRadiance(Light.Radiance);
+                else {
+                    Radiance = 0;
+                    AggTriIndex = -1;
+                }
+            }
             float3 RandVec = float3(random(115, pixel_index), random(116, pixel_index).x);
             MiscInfo = float3(Light.Softness * 120.0f + 1, Light.SpotAngle);
             if(LightFormat == AREALIGHTQUAD || LightFormat == AREALIGHTDISK) {
@@ -633,7 +650,13 @@ inline void calcFinalColor(SmallerRay ray, inout ColData Color, MaterialData TTM
             if (urpLitOpaqueMetallic && SelectedLightGroup == 1 && LightFormat == POINTLIGHT)
                 Radiance *= TTUrpLitPointRangeFade(distance_to_light_squared, urpPointRange);
 
-            to_light = to_light / distance_to_light;
+            if (urpHardDirectional) {
+                // Use the source direction, not pos + direction - pos, which
+                // can lose components or become zero far from the origin.
+                to_light = urpDirectionalWi;
+                distance_to_light = 1.0f;
+                distance_to_light_squared = 1.0f;
+            } else to_light = to_light / distance_to_light;
 
             if(LightFormat == SPOTLIGHT) {
                 float3 LocalLight = ToLocal(GetTangentSpace(LightNorm), -to_light) * 0.5f + 0.5f;
@@ -700,7 +723,7 @@ inline void calcFinalColor(SmallerRay ray, inout ColData Color, MaterialData TTM
                     float NEE_pdf;
                     float3 Illum;
                     [branch]if (SelectedLightGroup == 1) {
-                        NEE_pdf = 1.0f / (abs(dot(to_light, LightNorm)) * area / distance_to_light_squared);
+                        NEE_pdf = urpHardDirectional ? TTUrpHardDirectionalPdf() : 1.0f / (abs(dot(to_light, LightNorm)) * area / distance_to_light_squared);
                         Illum = (Radiance * bsdf_value) / NEE_pdf * RunningWeight;
                         bsdf_diffuse = (Radiance * bsdf_diffuse) / NEE_pdf * RunningWeight;
                     } else if(SelectedLightGroup == 0) {        
@@ -925,7 +948,7 @@ int MaterialIndex;
                     SelectedLightGroup = selections[min(floor(random(114, pixel_index).x * (float)selectionoptions), selectionoptions - 1)];
 
                     if (SelectedLightGroup == 1) {//we only really need to precompute this, right? maybe we can do a similar optimization as ReSTIR DI?
-                        AggTriIndex = SelectUnityLight(pixel_index, RunningWeight, norm, pos, PrevDirection);
+                        AggTriIndex = SelectUnityLight(pixel_index, RunningWeight, norm, pos, PrevDirection, false, false);
                         LightData Light = _UnityLights[AggTriIndex];
                         float sinPhi, cosPhi = 1;
                         LightPosition = Light.Position;

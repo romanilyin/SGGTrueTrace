@@ -1749,8 +1749,9 @@ inline float3 CalcPos(uint4 TriData) {
 }
 
 #include "AnalyticLightRIS.cginc"
+#include "UrpHardDirectional.cginc"
 
-inline int SelectUnityLight(int pixel_index, inout float lightWeight, float3 Norm, float3 Position, float3 RayDir) {
+inline int SelectUnityLight(int pixel_index, inout float lightWeight, float3 Norm, float3 Position, float3 RayDir, bool matchHardUrpDirectional, bool excludeMainAtmosphere) {
     float2 Rand;
     int MinIndex = 0;
     float wsum = 0;
@@ -1796,6 +1797,13 @@ inline int SelectUnityLight(int pixel_index, inout float lightWeight, float3 Nor
             float PDF = saturate(dot(to_light, -light.Direction));
             if(PDF > 0) p_hat = max(luminance(light.Radiance) * rcp(LengthSquared * max(PDF, 0.1f)),0);
         	else p_hat = 0;
+        } else if (TTUrpHardDirectionalEnabled(matchHardUrpDirectional, light.Type == DIRECTIONALLIGHT,
+                                                light.Softness, excludeMainAtmosphere && Index == MainDirectionalLight)) {
+            // Identical direction and hemisphere support to matched hard-direct NEE.
+            // Keep the existing directional proposal scale; RIS corrects the proposal.
+            if (TTUrpHardDirectionalDirection(light.Direction, to_light))
+                p_hat = TTUrpHardDirectionalProposal(luminance(light.Radiance), to_light, Norm);
+            else p_hat = 0;
         } else {
         	if(light.Type != DIRECTIONALLIGHT) light.Position += normalize(RandVec - 0.5f) * RandVecW * light.Softness * 0.1f;//Soft Shadows
 	        to_light = (light.Type == DIRECTIONALLIGHT ? (light.Direction * 120000.0f + Position) : light.Position) - Position;
