@@ -1275,6 +1275,28 @@ namespace CommonVars
             return (((int)FlagVar >> (int)flag) & (int)1) == 1;
         }
 
+        // Unity Color properties are authored in sRGB; the matched URP BRDF
+        // consumes linear albedo in a Linear project. Only automatic imports
+        // of the explicitly opted-in, opaque metallic URP/Lit material use
+        // this boundary conversion. Native/manual and Gamma paths stay raw.
+        public static Vector3 ReadFollowedBaseColor(Material source, string propertyName, int tag, ColorSpace colorSpace)
+        {
+            Color value = source.GetColor(propertyName);
+            if (colorSpace == ColorSpace.Linear &&
+                GetFlag(tag, Flags.UrpLitOpaqueMetallic) &&
+                source.shader.name == "Universal Render Pipeline/Lit" &&
+                propertyName == "_BaseColor" &&
+                source.HasProperty("_Surface") && source.GetFloat("_Surface") == 0f &&
+                source.HasProperty("_WorkflowMode") && source.GetFloat("_WorkflowMode") == 1f &&
+                source.HasProperty("_AlphaClip") && source.GetFloat("_AlphaClip") == 0f &&
+                !source.IsKeywordEnabled("_SPECULAR_SETUP") &&
+                !source.IsKeywordEnabled("_ALPHATEST_ON"))
+            {
+                value = value.linear;
+            }
+            return new Vector3(value.r, value.g, value.b);
+        }
+
         public static uint packRGBE(in Color v)
         {
             Vector3 va = new Vector3(v.r, v.g, v.b);

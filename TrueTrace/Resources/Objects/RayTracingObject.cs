@@ -120,7 +120,7 @@ namespace TrueTrace {
 						 MaterialShader RelevantMat = AssetManager.data.Material[Index];
 						if(!RelevantMat.MetallicRange.Equals("null")) LocalMaterials[i].Metallic = SharedMaterials[i].GetFloat(RelevantMat.MetallicRange);
 	                    if(!RelevantMat.RoughnessRange.Equals("null")) LocalMaterials[i].Roughness = SharedMaterials[i].GetFloat(RelevantMat.RoughnessRange);
-	                    if(!RelevantMat.BaseColorValue.Equals("null")) LocalMaterials[i].BaseColor = new Vector3(SharedMaterials[i].GetColor(RelevantMat.BaseColorValue).r, SharedMaterials[i].GetColor(RelevantMat.BaseColorValue).g, SharedMaterials[i].GetColor(RelevantMat.BaseColorValue).b);
+	                    if(!RelevantMat.BaseColorValue.Equals("null")) LocalMaterials[i].BaseColor = CommonFunctions.ReadFollowedBaseColor(SharedMaterials[i], RelevantMat.BaseColorValue, LocalMaterials[i].Tag, QualitySettings.activeColorSpace);
 	                    else LocalMaterials[i].BaseColor = Vector3.one;
 					 }
 
