@@ -16,6 +16,7 @@ const static RayHit tempray = CreateRayHit();
 
 
 bool UseASVGFAndReSTIR;
+bool CenterStandardPrimarySamples;
 #pragma kernel Generate
 [numthreads(16, 16, 1)]
 void Generate(uint3 id : SV_DispatchThreadID) {
@@ -24,7 +25,11 @@ void Generate(uint3 id : SV_DispatchThreadID) {
     const uint pixel_index = id.y * screen_width + id.x;
     float2 jitter = ((random(0, pixel_index) - 0.5)) * JitterSize;
     if(OIDNGuideWrite || UseASVGFAndReSTIR) jitter = 0;
-    float2 uv = float2((id.xy + jitter) / float2(screen_width, screen_height) * 2.0f - 1.0f);
+    // Keep legacy lattice and random sequence exactly when OFF. Raster pixel
+    // centers are half-integer; the original jitter is centered on zero.
+    float2 samplePosition = id.xy + jitter;
+    if (CenterStandardPrimarySamples) samplePosition += 0.5f;
+    float2 uv = float2(samplePosition / float2(screen_width, screen_height) * 2.0f - 1.0f);
     SmallerRay ray = CreateCameraRay(uv, pixel_index);
     RayData globray = {ray.origin + NearPlane * ray.direction, pixel_index, ray.direction, 0, 0,0,asuint(FarPlane),0};
     GlobalRays[pixel_index] = globray;

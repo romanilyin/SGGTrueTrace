@@ -29,6 +29,27 @@ namespace TrueTrace {
         [SerializeField] public bool PPTAA = false;
         [SerializeField] public float RenderScale = 1.0f;
         [SerializeField] public int DenoiserMethod = 0;
+        // Experimental raster-parity camera lattice. Legacy serialized scenes
+        // remain off; unsupported rendering modes fall back to their own path.
+        [SerializeField, Tooltip("Center the standard unfiltered perspective primary-ray sample lattice for raster parity. Unsupported modes keep legacy sampling.")]
+        public bool CenterStandardPrimarySamples = false;
+
+        public bool CanCenterStandardPrimarySamples(Camera camera, int sourceWidth, int sourceHeight,
+            int targetWidth, int targetHeight, bool chained, bool panorama, bool hasSdf, Vector2 projectionScale)
+        {
+            if (!CenterStandardPrimarySamples || camera == null || camera.orthographic ||
+                camera.stereoEnabled || camera.usePhysicalProperties || chained || panorama || hasSdf ||
+                PPDoF || PPTAA || PPFXAA || DenoiserMethod != 0 || UseReSTIRGI || DoPartialRendering ||
+                RenderScale != 1f || UpscalerMethod != 0 ||
+                sourceWidth <= 0 || sourceHeight <= 0 || sourceWidth != targetWidth || sourceHeight != targetHeight ||
+                projectionScale.x != 1f || projectionScale.y != 1f) return false;
+            Rect viewport = camera.rect;
+            Matrix4x4 projection = camera.projectionMatrix;
+            return viewport.x == 0f && viewport.y == 0f && viewport.width == 1f && viewport.height == 1f &&
+                camera.lensShift.x == 0f && camera.lensShift.y == 0f &&
+                projection[0, 2] == 0f && projection[1, 2] == 0f &&
+                System.BitConverter.SingleToInt32Bits(camera.aspect) == System.BitConverter.SingleToInt32Bits((float)targetWidth / targetHeight);
+        }
         [SerializeField] public int UpscalerMethod = 0;
         [SerializeField] public bool UseReSTIRGITemporal = true;
         [SerializeField] public bool UseReSTIRGISpatial = true;

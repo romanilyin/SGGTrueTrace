@@ -498,7 +498,19 @@ namespace TrueTrace {
             SceneManager.sceneUnloaded -= OnSceneUnloaded;
         }
 
+        public bool CenteredPrimarySamplesActive { get; private set; }
+
         private void RunUpdate() {
+            bool sdfActive = (OptionalSDFHandler != null) && OptionalSDFHandler.enabled && OptionalSDFHandler.gameObject.activeInHierarchy;
+            bool center = LocalTTSettings.CanCenterStandardPrimarySamples(_camera, SourceWidth, SourceHeight,
+                TargetWidth, TargetHeight, DoChainedImages, DoPanorama, sdfActive, projectionScale);
+            if (center != CenteredPrimarySamplesActive) {
+                // Same stock accumulation restart as a camera/material change.
+                // Keep the random sequence, projection and unrelated buffers.
+                SampleCount = 0;
+                FramesSinceStart = 0;
+                CenteredPrimarySamplesActive = center;
+            }
 #if UNITY_EDITOR
             if (UnityEngine.InputSystem.Mouse.current != null &&
                 UnityEngine.InputSystem.Keyboard.current != null &&
@@ -778,6 +790,7 @@ namespace TrueTrace {
             SetBool("DoReSTIRGIConnectionValidation", LocalTTSettings.DoReSTIRGIConnectionValidation);
             SetBool("UseASVGF", LocalTTSettings.DenoiserMethod == 1 && !LocalTTSettings.UseReSTIRGI);
             SetBool("UseASVGFAndReSTIR", LocalTTSettings.DenoiserMethod == 1 && LocalTTSettings.UseReSTIRGI);
+            GenerateShader.SetBool("CenterStandardPrimarySamples", CenteredPrimarySamplesActive);
             SetBool("TerrainExists", Assets.Terrains.Count != 0);
             SetBool("DoPartialRendering", LocalTTSettings.DoPartialRendering);
             SetBool("UseTransmittanceInNEE", LocalTTSettings.UseTransmittanceInNEE);
