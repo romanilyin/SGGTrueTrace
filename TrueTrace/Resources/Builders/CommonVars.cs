@@ -1282,19 +1282,33 @@ namespace CommonVars
         public static Vector3 ReadFollowedBaseColor(Material source, string propertyName, int tag, ColorSpace colorSpace)
         {
             Color value = source.GetColor(propertyName);
-            if (colorSpace == ColorSpace.Linear &&
-                GetFlag(tag, Flags.UrpLitOpaqueMetallic) &&
-                source.shader.name == "Universal Render Pipeline/Lit" &&
-                propertyName == "_BaseColor" &&
-                source.HasProperty("_Surface") && source.GetFloat("_Surface") == 0f &&
-                source.HasProperty("_WorkflowMode") && source.GetFloat("_WorkflowMode") == 1f &&
-                source.HasProperty("_AlphaClip") && source.GetFloat("_AlphaClip") == 0f &&
-                !source.IsKeywordEnabled("_SPECULAR_SETUP") &&
-                !source.IsKeywordEnabled("_ALPHATEST_ON"))
+            if (colorSpace == ColorSpace.Linear && propertyName == "_BaseColor" && IsTaggedUrpLitOpaqueMetallic(source, tag))
             {
                 value = value.linear;
             }
             return new Vector3(value.r, value.g, value.b);
+        }
+
+        static bool IsTaggedUrpLitOpaqueMetallic(Material source, int tag)
+        {
+            return GetFlag(tag, Flags.UrpLitOpaqueMetallic) &&
+                source.shader.name == "Universal Render Pipeline/Lit" &&
+                source.HasProperty("_Surface") && source.GetFloat("_Surface") == 0f &&
+                source.HasProperty("_WorkflowMode") && source.GetFloat("_WorkflowMode") == 1f &&
+                source.HasProperty("_AlphaClip") && source.GetFloat("_AlphaClip") == 0f &&
+                !source.IsKeywordEnabled("_SPECULAR_SETUP") &&
+                !source.IsKeywordEnabled("_ALPHATEST_ON");
+        }
+
+        // Match the existing ParentObject import of perceptual roughness for
+        // explicitly tagged URP/Lit. This scalar is independent of color space.
+        // Leave the legacy untagged/unsupported automatic path and all manual
+        // TrueTrace values unchanged.
+        public static float ReadFollowedRoughness(Material source, string propertyName, int tag, bool usesSmoothness)
+        {
+            float value = source.GetFloat(propertyName);
+            return usesSmoothness && propertyName == "_Smoothness" && IsTaggedUrpLitOpaqueMetallic(source, tag)
+                ? 1f - value : value;
         }
 
         public static uint packRGBE(in Color v)
