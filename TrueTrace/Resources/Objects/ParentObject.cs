@@ -533,7 +533,7 @@ namespace TrueTrace {
                     if(RelevantMat.RoughnessRemapMin != null && !RelevantMat.RoughnessRemapMin.Equals("null") && JustCreated) obj.LocalMaterials[i].RoughnessRemap = new Vector2(SharedMaterials[i].GetFloat(RelevantMat.RoughnessRemapMin), SharedMaterials[i].GetFloat(RelevantMat.RoughnessRemapMax));
                     else if(JustCreated) obj.LocalMaterials[i].RoughnessRemap = new Vector2(0, 1);
                     if(JustCreated || obj.LocalMaterials[i].DiffTransRemap.x == 0 && obj.LocalMaterials[i].DiffTransRemap.y == 0) obj.LocalMaterials[i].DiffTransRemap = new Vector2(0, 1);
-                    if(!RelevantMat.BaseColorValue.Equals("null") && JustCreated) obj.LocalMaterials[i].BaseColor = (Vector3)((Vector4)SharedMaterials[i].GetColor(RelevantMat.BaseColorValue));
+                    if(!RelevantMat.BaseColorValue.Equals("null") && JustCreated) obj.LocalMaterials[i].BaseColor = CommonFunctions.ReadFollowedBaseColor(SharedMaterials[i], RelevantMat.BaseColorValue, obj.LocalMaterials[i].Tag, QualitySettings.activeColorSpace);
                     else if(JustCreated) obj.LocalMaterials[i].BaseColor = new Vector3(1,1,1);
                     if(RelevantMat.EmissionColorValue != null && !RelevantMat.EmissionColorValue.Equals("null") && JustCreated) {
                         DecomposeHdrColor(SharedMaterials[i].GetColor(RelevantMat.EmissionColorValue),  out obj.LocalMaterials[i].EmissionColor, out obj.LocalMaterials[i].emission);
