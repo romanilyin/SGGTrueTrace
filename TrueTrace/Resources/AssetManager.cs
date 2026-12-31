@@ -2412,8 +2412,8 @@ namespace TrueTrace {
                     TempMat.MatData = CurrentMaterial.LocalMaterials[Index];
                     TempMat.MatData.BaseColor = (!CurrentMaterial.UseKelvin[Index]) ? CurrentMaterial.LocalMaterials[Index].BaseColor : new Vector3(Mathf.CorrelatedColorTemperatureToRGB(CurrentMaterial.KelvinTemp[Index]).r, Mathf.CorrelatedColorTemperatureToRGB(CurrentMaterial.KelvinTemp[Index]).g, Mathf.CorrelatedColorTemperatureToRGB(CurrentMaterial.KelvinTemp[Index]).b);
                     TempMat.MatData.Roughness = ((int)CurrentMaterial.LocalMaterials[Index].MatType != 1) ? CurrentMaterial.LocalMaterials[Index].Roughness : Mathf.Max(CurrentMaterial.LocalMaterials[Index].Roughness, 0.000001f);
-                    if(CurrentMaterial.InvisibleOverride) TempMat.MatData.Tag = CommonFunctions.SetFlagVar(CurrentMaterial.LocalMaterials[Index].Tag, CommonFunctions.Flags.Invisible, true);
-                    else TempMat.MatData.Tag = CurrentMaterial.LocalMaterials[Index].Tag;
+                    TempMat.MatData.Tag = CurrentMaterial.ResolveMaterialUploadTag(Index);
+                    if(CurrentMaterial.InvisibleOverride) TempMat.MatData.Tag = CommonFunctions.SetFlagVar(TempMat.MatData.Tag, CommonFunctions.Flags.Invisible, true);
 
 
 
