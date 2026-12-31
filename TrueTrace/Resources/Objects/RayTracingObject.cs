@@ -74,7 +74,23 @@ namespace TrueTrace {
 		[HideInInspector] public int MatOffset = 0;
 		private bool WasDeleted = false;
 
-
+        // Effective upload flags only: local serialized values are untouched.
+        // Untagged and explicitly manual materials do not query the renderer.
+        internal int ResolveMaterialUploadTag(int index)
+        {
+            int tag = LocalMaterials[index].Tag;
+            if (!CommonFunctions.GetFlag(tag, CommonFunctions.Flags.UrpLitOpaqueMetallic))
+                return tag;
+            if (FollowMaterial == null || index >= FollowMaterial.Length)
+                return CommonFunctions.ResolveFollowedUrpTag(null, tag, true);
+            if (!FollowMaterial[index])
+                return tag;
+            if (!TryGetComponent<Renderer>(out Renderer renderer))
+                return CommonFunctions.ResolveFollowedUrpTag(null, tag, true);
+            Material[] materials = renderer.sharedMaterials;
+            Material material = index < materials.Length ? materials[index] : null;
+            return CommonFunctions.ResolveFollowedUrpTag(material, tag, true);
+        }
 		public void UpdateParentChain() {
 			bool Fine = TryGetComponent<ParentObject>(out ParentObject ThisParent);
 			ParentObject ParParent = null;
@@ -86,6 +102,7 @@ namespace TrueTrace {
 		    		for(int i = 0; i < IndexLength; i++) {
 		    			MaterialData TempMat = ThisParent._Materials[LocalMaterialIndex[i]];
 		    			TempMat.MatData = LocalMaterials[i];
+                    TempMat.MatData.Tag = ResolveMaterialUploadTag(i);
 		    			ThisParent._Materials[LocalMaterialIndex[i]] = TempMat;
 		    		}
 
@@ -94,6 +111,7 @@ namespace TrueTrace {
 		    		for(int i = 0; i < IndexLength; i++) {
 		    			MaterialData TempMat = ParParent._Materials[LocalMaterialIndex[i]];
 		    			TempMat.MatData = LocalMaterials[i];
+                    TempMat.MatData.Tag = ResolveMaterialUploadTag(i);
 		    			ParParent._Materials[LocalMaterialIndex[i]] = TempMat;
 		    		}
 	    		}

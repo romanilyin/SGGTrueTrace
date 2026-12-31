@@ -1289,6 +1289,15 @@ namespace CommonVars
             return new Vector3(value.r, value.g, value.b);
         }
 
+        // Keep the serialized opt-in as authored. A followed material can
+        // change its source eligibility without changing that request.
+        internal static int ResolveFollowedUrpTag(Material source, int authoredTag, bool follows)
+        {
+            if (!follows || !GetFlag(authoredTag, Flags.UrpLitOpaqueMetallic))
+                return authoredTag;
+            return source != null && source.shader != null && IsTaggedUrpLitOpaqueMetallic(source, authoredTag)
+                ? authoredTag : SetFlagVar(authoredTag, Flags.UrpLitOpaqueMetallic, false);
+        }
         static bool IsTaggedUrpLitOpaqueMetallic(Material source, int tag)
         {
             return GetFlag(tag, Flags.UrpLitOpaqueMetallic) &&
