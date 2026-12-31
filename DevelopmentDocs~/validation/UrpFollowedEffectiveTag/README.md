@@ -6,7 +6,7 @@ This narrowly clears only bit 14 in the aggregate copy when a followed source fa
 
 ## Current qualification
 
-Actual direct managed compilation of all 38 runtime sources and the disposable Editor validation fixture against the existing Unity 6000.7.1 Bee response references passed, runtime 4.38 s (288 inputs) / fixture 3.49 s (359 inputs), no compiler errors. No native renderer or actual Material transition executed yet. Native acceptance must precede any merge; the fixture itself is not evidence of its result.
+Actual direct managed compilation of all 38 runtime sources and the disposable Editor validation fixture against the existing Unity 6000.7.1 Bee response references passed, runtime 4.38 s (288 inputs) / fixture 3.49 s (359 inputs), no compiler errors. Native Unity 6000.7.1 D3D12 HardwareRT probe then passed (exit 0, 54.45 s including startup and restoration). The disposable project exercised both self and nested owners; the native receipt contains 31 initial/live transition lines. Authored tag 24584 kept its serialized bit throughout; effective tag became 8200 for ineligible followed sources and returned to 24584 when eligible. Manual tagged and untagged paths retained their authored flags; the invisible override retained effective 8328 in the ineligible case. Actual CPU aggregate/intersection and GPU material/intersection buffers were checked in the fixture. The isolated test project was restored and its owned processes retired. Native receipt SHA-256: CE3CBAFC8780334D85DAA15DB38CBAFF16C91588DD9B5BD34986F6DEF3DBF09C. This is scoped owner-upload qualification, not image parity or performance evidence.
 
 ## Native target
 
