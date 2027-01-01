@@ -1,6 +1,14 @@
 # SGGTrueTrace
 
-Source derivative of [TrueTrace by Pjbomb2](https://github.com/Pjbomb2/TrueTrace-Unity-Pathtracer/tree/f203dc572c2e0e194eb8fd0ba60d49f76b17eea4), retaining its MIT license and original attribution. This repository publishes the current source snapshot, not a new binary release. The inherited upstream unitypackage is a legacy archive, not rebuilt from this source. See [third-party notices](ThirdPartyNotices/README.md) and [contribution rules](CONTRIBUTING.md).
+Source derivative of [TrueTrace by Pjbomb2](https://github.com/Pjbomb2/TrueTrace-Unity-Pathtracer/tree/f203dc572c2e0e194eb8fd0ba60d49f76b17eea4), retaining its MIT license and original attribution. This repository publishes the current source snapshot and its rebuilt Unity asset package, not an independently rebuilt native binary release. See [third-party notices](ThirdPartyNotices/README.md) and [contribution rules](CONTRIBUTING.md).
+
+## Rebuilt Unity package
+
+Download [TrueTrace.unitypackage](TrueTrace.unitypackage) from this repository and import it into your Unity project. This asset package was rebuilt from SGGTrueTrace main commit `1ed1956c77bd14f437e54ed907b535fb450bdae0`, using Unity's native ExportPackage API. SHA-256: `0cddea23e361c7036646426ec535c5e522745def1737fcb52506107ba3d52c98`.
+
+Validated with Unity 6000.7.1f1: clean project import, all 200 asset/folder paths and GUIDs verified, all asset/meta payloads byte-identical between the imported source archive and the final native export, runtime and editor assemblies compiled, DemoScene asset loaded, and `TrueTrace > TrueTrace Settings` dispatched and opened its Editor window. The validation used the Null graphics backend.
+
+The validated project resolved Universal, High Definition and Core render-pipeline packages 17.7.0 and Input System 6.7.0. Enable the built-in Director (PlayableDirector) and Screen Capture modules, both 1.0.0, if they are absent from your project. Follow the first-install restart note below. Demo rendering, GPU path-tracing performance, native plugin initialization and compatibility with other Unity versions were not tested by this package validation. Inherited native binaries are unchanged; see the linked third-party notices.
 
 # TrueTrace: A High Performance Compute Shader based Unity Pathtracer
 
