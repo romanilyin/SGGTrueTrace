@@ -47,3 +47,8 @@ Public source snapshot derived from Pjbomb2/TrueTrace-Unity-Pathtracer, commit f
 ## 29 декабря 2026: точность веса аналитического RIS
 
 Изолированное исследование many-lights по итогам Tech Art Digest выявило фиксированный denominator epsilon в SelectUnityLight, подавлявший валидный слабый сигнал. Минимальный R2 сохраняет uniform proposal, p_hat и настройки; безопасно нормализует tiny reciprocal и убирает произвольный floor из финального веса, с явным fail-closed для invalid/unrepresentable. Реальный отдельный RTX 4060 D3D11 witness: 43 018 строк PASS, 11 589 обычных весов совпали со stock побитно; 1500 lights/M13/scale1e-9: 0,138166 stock против 0,999999996 R2 от uniform RIS oracle. Actual source HardwareRT и Fog kernel offline DXC exit0 без новых предупреждений. Это проверенный математический фикс, не full-frame acceptance или ускорение. [Детальный отчёт и воспроизводимый witness](validation/AnalyticLightRIS/README.ru.md).
+
+
+## 01 января 2027: внешний Adaptive GI (roadmap only)
+
+[Условный независимый benchmark](roadmap/adaptive-gi-external-20270101.ru.md) после доступности кандидата. Не интеграция, не покупка и не замена собственных GI/PT/defaults.
